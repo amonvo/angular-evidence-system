@@ -1,0 +1,187 @@
+<div class="categories-container">
+  <div class="header-section">
+    <h1>Správa kategorií</h1>
+    <button mat-raised-button color="primary" (click)="onAddRootCategory()">
+      <mat-icon>add</mat-icon>
+      Přidat hlavní kategorii
+    </button>
+  </div>
+
+  <div class="content-layout">
+    <!-- Stromová struktura kategorií -->
+    <div class="tree-section">
+      <mat-card>
+        <mat-card-header>
+          <mat-card-title>Hierarchie kategorií</mat-card-title>
+          <mat-card-subtitle>Drag & drop pro přesouvání kategorií</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          <mat-tree
+            [dataSource]="treeDataSource.dataSource"
+            [treeControl]="treeDataSource.treeControl"
+            cdkDropList
+            (cdkDropListDropped)="onDrop($event)">
+
+            <mat-tree-node
+              *matTreeNodeDef="let node"
+              matTreeNodeToggle
+              cdkDrag
+              [cdkDragData]="node"
+              class="tree-node"
+              [class.selected]="selectedCategory?.id === node.id"
+              (click)="onNodeClick(node)">
+
+              <!-- Indent pro hierarchii -->
+              <div class="node-indent" [style.width.px]="node.level * 28"></div>
+
+              <!-- Ikona kategorie -->
+              <mat-icon
+                class="category-icon"
+                [style.color]="getCategoryColor(node)">
+                {{getCategoryIcon(node)}}
+              </mat-icon>
+
+              <!-- Název kategorie -->
+              <span class="category-name">{{node.name}}</span>
+
+              <!-- Akční menu -->
+              <div class="node-actions">
+                <button
+                  mat-icon-button
+                  [matMenuTriggerFor]="nodeMenu"
+                  (click)="$event.stopPropagation()"
+                  matTooltip="Akce">
+                  <mat-icon>more_vert</mat-icon>
+                </button>
+
+                <mat-menu #nodeMenu="matMenu">
+                  <button mat-menu-item (click)="onAddChildCategory(node)">
+                    <mat-icon>add</mat-icon>
+                    <span>Přidat podkategorii</span>
+                  </button>
+                  <button mat-menu-item (click)="onEditCategory(node)">
+                    <mat-icon>edit</mat-icon>
+                    <span>Editovat</span>
+                  </button>
+                  <button mat-menu-item (click)="onDeleteCategory(node)" class="delete-action">
+                    <mat-icon>delete</mat-icon>
+                    <span>Smazat</span>
+                  </button>
+                </mat-menu>
+              </div>
+            </mat-tree-node>
+
+            <!-- Rozbalovatelné uzly -->
+            <mat-tree-node
+              *matTreeNodeDef="let node; when: hasChild"
+              matTreeNodeToggle
+              cdkDrag
+              [cdkDragData]="node"
+              class="tree-node expandable-node"
+              [class.selected]="selectedCategory?.id === node.id"
+              (click)="onNodeClick(node)">
+
+              <!-- Indent pro hierarchii -->
+              <div class="node-indent" [style.width.px]="node.level * 28"></div>
+
+              <!-- Expand/collapse tlačítko -->
+              <button
+                mat-icon-button
+                matTreeNodeToggle
+                [attr.aria-label]="'Toggle ' + node.name"
+                (click)="onToggleNode(node); $event.stopPropagation()">
+                <mat-icon class="mat-icon-rtl-mirror">
+                  {{treeDataSource.treeControl.isExpanded(node) ? 'expand_less' : 'chevron_right'}}
+                </mat-icon>
+              </button>
+
+              <!-- Ikona kategorie -->
+              <mat-icon
+                class="category-icon"
+                [style.color]="getCategoryColor(node)">
+                {{getCategoryIcon(node)}}
+              </mat-icon>
+
+              <!-- Název kategorie -->
+              <span class="category-name">{{node.name}}</span>
+
+              <!-- Počet podkategorií -->
+              <span class="children-count">({{node.expandable ? '...' : '0'}})</span>
+
+              <!-- Akční menu -->
+              <div class="node-actions">
+                <button
+                  mat-icon-button
+                  [matMenuTriggerFor]="expandableNodeMenu"
+                  (click)="$event.stopPropagation()"
+                  matTooltip="Akce">
+                  <mat-icon>more_vert</mat-icon>
+                </button>
+
+                <mat-menu #expandableNodeMenu="matMenu">
+                  <button mat-menu-item (click)="onAddChildCategory(node)">
+                    <mat-icon>add</mat-icon>
+                    <span>Přidat podkategorii</span>
+                  </button>
+                  <button mat-menu-item (click)="onEditCategory(node)">
+                    <mat-icon>edit</mat-icon>
+                    <span>Editovat</span>
+                  </button>
+                  <button mat-menu-item (click)="onDeleteCategory(node)" class="delete-action">
+                    <mat-icon>delete</mat-icon>
+                    <span>Smazat</span>
+                  </button>
+                </mat-menu>
+              </div>
+            </mat-tree-node>
+          </mat-tree>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- Detail vybrané kategorie -->
+    <div class="detail-section">
+      <mat-card *ngIf="selectedCategory; else noSelection">
+        <mat-card-header>
+          <mat-card-title>
+            <mat-icon [style.color]="getCategoryColor(selectedCategory)">
+              {{getCategoryIcon(selectedCategory)}}
+            </mat-icon>
+            {{selectedCategory.name}}
+          </mat-card-title>
+          <mat-card-subtitle>Level {{selectedCategory.level}}</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="detail-info">
+            <p><strong>ID:</strong> {{selectedCategory.id}}</p>
+            <p><strong>Popis:</strong> {{selectedCategory.description || 'Není zadán'}}</p>
+            <p><strong>Level:</strong> {{selectedCategory.level}}</p>
+            <p><strong>Expandable:</strong> {{selectedCategory.expandable ? 'Ano' : 'Ne'}}</p>
+            <p><strong>Parent ID:</strong> {{selectedCategory.parentId || 'Root'}}</p>
+          </div>
+        </mat-card-content>
+        <mat-card-actions>
+          <button mat-button color="primary" (click)="onEditCategory(selectedCategory)">
+            <mat-icon>edit</mat-icon>
+            Editovat
+          </button>
+          <button mat-button (click)="onAddChildCategory(selectedCategory)">
+            <mat-icon>add</mat-icon>
+            Přidat podkategorii
+          </button>
+        </mat-card-actions>
+      </mat-card>
+
+      <ng-template #noSelection>
+        <mat-card>
+          <mat-card-content>
+            <div class="no-selection">
+              <mat-icon>info</mat-icon>
+              <p>Vyberte kategorii ze stromu pro zobrazení detailů</p>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </ng-template>
+    </div>
+  </div>
+</div>

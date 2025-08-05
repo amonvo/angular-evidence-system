@@ -1,0 +1,40 @@
+<div class="evidence-grid-container">
+  <div class="grid-header">
+    <h2>Evidence záznamů</h2>
+    <div class="grid-actions">
+      <button mat-raised-button color="primary" (click)="onNewRecord()">
+        <mat-icon>add</mat-icon>
+        Nový záznam
+      </button>
+      <button mat-button (click)="exportToExcel()">
+        <mat-icon>download</mat-icon>
+        Export Excel
+      </button>
+      <button mat-button (click)="exportToCsv()">
+        <mat-icon>download</mat-icon>
+        Export CSV
+      </button>
+    </div>
+  </div>
+
+  <div class="grid-wrapper">
+    <ag-grid-angular
+      #agGrid
+      style="width: 100%; height: 500px;"
+      class="ag-theme-material"
+      [rowData]="rowData"
+      [columnDefs]="columnDefs"
+      [gridOptions]="gridOptions"
+      (gridReady)="onGridReady($event)">
+    </ag-grid-angular>
+  </div>
+
+  <div class="grid-footer" *ngIf="!loading">
+    <p>Celkem záznamů: {{rowData.length}}</p>
+  </div>
+
+  <div class="loading-overlay" *ngIf="loading">
+    <mat-spinner></mat-spinner>
+    <p>Načítání dat...</p>
+  </div>
+</div>

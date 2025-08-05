@@ -1,0 +1,77 @@
+<div *ngIf="isLoggedIn(); else loginView">
+  <mat-toolbar color="primary" class="app-header">
+    <button mat-icon-button (click)="drawer.toggle()">
+      <mat-icon>menu</mat-icon>
+    </button>
+    <span class="app-title">Evidence System - Státní správa</span>
+    <span class="spacer"></span>
+    <button mat-button (click)="onUserClick()">
+      <mat-icon>person</mat-icon>
+      <span>{{getFullName()}}</span>
+    </button>
+    <button mat-icon-button (click)="onLogoutClick()" title="Odhlásit se">
+      <mat-icon>logout</mat-icon>
+    </button>
+  </mat-toolbar>
+
+  <mat-drawer-container class="app-container">
+    <mat-drawer #drawer mode="side" opened class="app-sidebar">
+      <mat-nav-list>
+        <h3 matSubheader>Navigace</h3>
+
+        <mat-list-item (click)="onMenuItemClick('/dashboard')">
+          <mat-icon matListItemIcon>dashboard</mat-icon>
+          <span matListItemTitle>Dashboard</span>
+        </mat-list-item>
+
+        <mat-list-item (click)="onMenuItemClick('/evidence')"
+                       *ngIf="hasRole('evidence-user') || hasRole('evidence-admin')">
+          <mat-icon matListItemIcon>table_view</mat-icon>
+          <span matListItemTitle>Evidence záznamů</span>
+        </mat-list-item>
+
+        <mat-list-item (click)="onMenuItemClick('/categories')"
+                       *ngIf="hasRole('evidence-admin')">
+          <mat-icon matListItemIcon>folder_tree</mat-icon>
+          <span matListItemTitle>Kategorie</span>
+        </mat-list-item>
+
+        <mat-list-item (click)="onMenuItemClick('/reports')"
+                       *ngIf="hasRole('evidence-user') || hasRole('evidence-admin')">
+          <mat-icon matListItemIcon>analytics</mat-icon>
+          <span matListItemTitle>Reporty</span>
+        </mat-list-item>
+
+        <mat-list-item (click)="onMenuItemClick('/settings')"
+                       *ngIf="hasRole('evidence-admin')">
+          <mat-icon matListItemIcon>settings</mat-icon>
+          <span matListItemTitle>Nastavení</span>
+        </mat-list-item>
+      </mat-nav-list>
+
+      <div class="user-info">
+        <mat-list>
+          <h3 matSubheader>Uživatel</h3>
+          <mat-list-item>
+            <mat-icon matListItemIcon>person</mat-icon>
+            <span matListItemTitle>{{getFullName()}}</span>
+          </mat-list-item>
+          <mat-list-item>
+            <mat-icon matListItemIcon>security</mat-icon>
+            <span matListItemTitle>Role: {{authService.getUserRoles().join(', ')}}</span>
+          </mat-list-item>
+        </mat-list>
+      </div>
+    </mat-drawer>
+
+    <mat-drawer-content class="app-content">
+      <div class="content-container">
+        <router-outlet></router-outlet>
+      </div>
+    </mat-drawer-content>
+  </mat-drawer-container>
+</div>
+
+<ng-template #loginView>
+  <router-outlet></router-outlet>
+</ng-template>

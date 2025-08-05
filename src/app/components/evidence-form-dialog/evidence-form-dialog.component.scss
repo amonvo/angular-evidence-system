@@ -1,0 +1,93 @@
+.evidence-form {
+  max-width: 600px;
+  min-width: 500px;
+}
+
+.form-section {
+  margin-bottom: 32px;
+
+  h3 {
+    color: #1976d2;
+    font-size: 18px;
+    font-weight: 500;
+    margin-bottom: 16px;
+    border-bottom: 2px solid #e0e0e0;
+    padding-bottom: 8px;
+  }
+
+  h4 {
+    color: #666;
+    font-size: 16px;
+    font-weight: 500;
+    margin: 16px 0 12px 0;
+  }
+}
+
+.full-width {
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+.form-row {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 16px;
+
+  .half-width {
+    flex: 1;
+  }
+}
+
+.metadata-section {
+  background-color: #f8f9fa;
+  padding: 16px;
+  border-radius: 8px;
+  margin-top: 16px;
+}
+
+// Mat-dialog customization
+::ng-deep .mat-mdc-dialog-container {
+  .mat-mdc-dialog-content {
+    max-height: 70vh;
+    overflow-y: auto;
+  }
+}
+
+// Form field customization
+mat-form-field {
+  .mat-mdc-form-field-subscript-wrapper {
+    margin-top: 4px;
+  }
+}
+
+// Select options customization
+.mat-mdc-option {
+  .mat-icon {
+    margin-right: 8px;
+    font-size: 18px;
+    vertical-align: middle;
+  }
+}
+
+// Error styling
+mat-error {
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+// Responsive design
+@media (max-width: 768px) {
+  .evidence-form {
+    min-width: 90vw;
+    max-width: 95vw;
+  }
+
+  .form-row {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .half-width {
+    width: 100%;
+  }
+}

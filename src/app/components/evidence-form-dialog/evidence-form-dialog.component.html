@@ -1,0 +1,138 @@
+<h2 mat-dialog-title>
+  <mat-icon>{{data.mode === 'create' ? 'add' : 'edit'}}</mat-icon>
+  {{getDialogTitle()}}
+</h2>
+
+<mat-dialog-content>
+  <form [formGroup]="evidenceForm" class="evidence-form">
+
+    <!-- Základní informace -->
+    <div class="form-section">
+      <h3>Základní informace</h3>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Název záznamu *</mat-label>
+        <input matInput formControlName="title" maxlength="200">
+        <mat-hint>{{title?.value?.length || 0}}/200</mat-hint>
+        <mat-error *ngIf="title?.hasError('required')">
+          Název je povinný
+        </mat-error>
+        <mat-error *ngIf="title?.hasError('minlength')">
+          Název musí mít alespoň 3 znaky
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Popis</mat-label>
+        <textarea
+          matInput
+          formControlName="description"
+          rows="4"
+          maxlength="1000">
+        </textarea>
+        <mat-hint>{{description?.value?.length || 0}}/1000</mat-hint>
+      </mat-form-field>
+    </div>
+
+    <!-- Kategorizace -->
+    <div class="form-section">
+      <h3>Kategorizace</h3>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Kategorie *</mat-label>
+        <mat-select formControlName="category">
+          <mat-option *ngFor="let cat of categories" [value]="cat.name">
+            <span [style.color]="cat.color">
+              <mat-icon>{{cat.icon}}</mat-icon>
+              {{getCategoryDisplayName(cat)}}
+            </span>
+          </mat-option>
+        </mat-select>
+        <mat-error *ngIf="category?.hasError('required')">
+          Kategorie je povinná
+        </mat-error>
+      </mat-form-field>
+
+      <div class="form-row">
+        <mat-form-field appearance="outline" class="half-width">
+          <mat-label>Status *</mat-label>
+          <mat-select formControlName="status">
+            <mat-option *ngFor="let stat of statusOptions" [value]="stat">
+              {{getStatusDisplayName(stat)}}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="half-width">
+          <mat-label>Priorita *</mat-label>
+          <mat-select formControlName="priority">
+            <mat-option *ngFor="let prio of priorityOptions" [value]="prio">
+              {{getPriorityDisplayName(prio)}}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+    </div>
+
+    <!-- Přiřazení -->
+    <div class="form-section">
+      <h3>Přiřazení a metadata</h3>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Přiřazeno uživateli</mat-label>
+        <input matInput formControlName="assignedTo">
+        <mat-hint>Jméno nebo email uživatele</mat-hint>
+      </mat-form-field>
+
+      <!-- Metadata sekce -->
+      <div formGroupName="metadata" class="metadata-section">
+        <h4>Dodatečné informace</h4>
+
+        <div class="form-row">
+          <mat-form-field appearance="outline" class="half-width">
+            <mat-label>Oddělení</mat-label>
+            <input matInput formControlName="department">
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="half-width">
+            <mat-label>Projekt</mat-label>
+            <input matInput formControlName="project">
+          </mat-form-field>
+        </div>
+
+        <div class="form-row">
+          <mat-form-field appearance="outline" class="half-width">
+            <mat-label>Rozpočet</mat-label>
+            <input matInput formControlName="budget" type="number">
+            <span matSuffix>Kč</span>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="half-width">
+            <mat-label>Deadline</mat-label>
+            <input matInput formControlName="deadline" [matDatepicker]="picker">
+            <mat-datepicker-toggle matSuffix [for]="picker">
+              <mat-icon matDatepickerToggleIcon>event</mat-icon>
+            </mat-datepicker-toggle>
+            <mat-datepicker #picker></mat-datepicker>
+          </mat-form-field>
+        </div>
+      </div>
+    </div>
+
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="onCancel()">
+    <mat-icon>cancel</mat-icon>
+    Zrušit
+  </button>
+  <button
+    mat-raised-button
+    color="primary"
+    (click)="onSubmit()"
+    [disabled]="!evidenceForm.valid">
+    <mat-icon>save</mat-icon>
+    {{data.mode === 'create' ? 'Vytvořit' : 'Uložit'}}
+  </button>
+</mat-dialog-actions>
